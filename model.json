@@ -1,0 +1,830 @@
+{
+  "meta": {
+    "title": "SpaceLab EPS architecture",
+    "version": "0.4",
+    "date": "2026-12-07",
+    "status": "Working architecture — 450 Wh team target; detailed interfaces open",
+    "component_policy": "COTS-only current prototype scope; space-grade parts are not required. Environmental and electrical suitability still need verification."
+  },
+  "sources": [
+    [
+      "BASE",
+      "SpaceLab mission baseline v2.0, pp. 10–11",
+      "",
+      "Controlling project document, with the battery target updated to 450 Wh by Pedro on 7 Dec 2026. Other allocations require reconciliation with current team inputs."
+    ],
+    [
+      "SLIDES",
+      "DatasheetPartsEPS (1).pptx",
+      "",
+      "Previous component proposals; previous voltage and energy assumptions are not controlling."
+    ],
+    [
+      "HANDBOOK",
+      "Rover EPS Handbook (4), 24 Nov 2026",
+      "",
+      "Prototype shortlist; reassess against mission baseline."
+    ],
+    [
+      "IDEFIX",
+      "IDEFIX architecture and operations",
+      "https://doi.org/10.1186/s40645-025-00771-x",
+      "Architecture precedent, not qualification of this model."
+    ],
+    [
+      "CUBE",
+      "CubeRover Payload User Guide, Jan 2024",
+      "https://www.astrobotic.com/wp-content/uploads/2024/01/Astrobotic_CubeRover-PUG_V2-2.pdf",
+      "Interface precedent; payload 28 V is not a SpaceLab bus requirement."
+    ],
+    [
+      "DFKI",
+      "DFKI modular rover EPS, 2023",
+      "https://doi.org/10.1109/ESPC59009.2023.10413260",
+      "Modularity precedent; supercapacitors are not adopted here."
+    ],
+    [
+      "TEAM",
+      "Pedro / SpaceLab team update, 7 December 2026",
+      "",
+      "450 Wh nominal battery target replaces the earlier 260 Wh working target. Spectrometer type/model undecided; thermal and recharge requirements not established."
+    ],
+    [
+      "SIM",
+      "Rover_Simulations_2026-12-02.zip",
+      "",
+      "Simulation context: 445 Wh nominal / 285 Wh usable, 7S5P MJ1 case; 52 W full-sun delivery; 5 W / 12 V spectrometer placeholder. These assumptions are not released hardware selections."
+    ]
+  ],
+  "parts": [
+    {
+      "id": "bq",
+      "name": "BQ25756",
+      "phase": "Prototype",
+      "rating": "4.2–70 V operating input; buck-boost; MPPT",
+      "condition": "Cold array Voc and every exposed pin must remain within validated operating limits. External switches, magnetics, sensing and compensation/layout review required. Charge settings depend on chosen cells.",
+      "url": "https://www.ti.com/product/BQ25756",
+      "origin": "HANDBOOK",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "bms",
+      "name": "BQ76952",
+      "phase": "Prototype",
+      "rating": "3–16 series groups; monitor/protector/balancer",
+      "condition": "External protective MOSFETs, fuse and checked configuration required. Group count, trip settings and temperature policy open; host reset must not remove protection.",
+      "url": "https://www.ti.com/product/BQ76952",
+      "origin": "HANDBOOK",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "buck",
+      "name": "LM5164",
+      "phase": "Prototype",
+      "rating": "6–100 V input; 1 A-class synchronous buck",
+      "condition": "Low-power housekeeping candidate. 1 A is a device capability, not an allocated rover load. Check dropout, minimum on-time, efficiency and thermal paths.",
+      "url": "https://www.ti.com/product/LM5164",
+      "origin": "HANDBOOK",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "rail",
+      "name": "TPS54560B",
+      "phase": "Prototype",
+      "rating": "4.5–60 V input; 5 A-class buck",
+      "condition": "Higher-load rail candidate; external diode/magnetics and thermal design required. Rail voltages and peak loads must come from subsystem ICDs.",
+      "url": "https://www.ti.com/product/TPS54560B",
+      "origin": "HANDBOOK",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "efuse",
+      "name": "TPS2663",
+      "phase": "Prototype",
+      "rating": "4.5–60 V; adjustable current limit 0.6–6 A",
+      "condition": "Not a universal motor switch or fine sensor protector. Typical Iq 1.38 mA: include standby cost. Check variant, surge energy, reverse behavior and pulse limits.",
+      "url": "https://www.ti.com/product/TPS2663",
+      "origin": "HANDBOOK",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "sense",
+      "name": "INA228",
+      "phase": "Prototype",
+      "rating": "85 V-class common mode; 20-bit I²C monitor",
+      "condition": "Shunt and gain selected per branch. Energy accumulation is not a complete state-of-charge estimator. Not the sole fast fault-protection device.",
+      "url": "https://www.ti.com/product/INA228",
+      "origin": "HANDBOOK",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "oring",
+      "name": "LTC4359 + external N-FET",
+      "phase": "Prototype",
+      "rating": "4–80 V ideal-diode controller",
+      "condition": "Use on appropriate unidirectional source routes; do not insert as a one-way element in the required bidirectional battery link. It is not a charger, BMS or complete priority controller.",
+      "url": "https://www.analog.com/en/products/ltc4359.html",
+      "origin": "HANDBOOK",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "pwm",
+      "name": "TPS7H5001-SP",
+      "phase": "Flight research",
+      "rating": "4–14 V controller supply; external PWM power stage",
+      "condition": "Bias supply is distinct from switched power input. Requires gate drivers, MOSFETs, magnetics and independent charge protection. Not a complete MPPT charger or drop-in BQ25756 replacement.",
+      "url": "https://www.ti.com/product/TPS7H5001-SP",
+      "origin": "SLIDES",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "tida",
+      "name": "TIDA-010931",
+      "phase": "Flight research",
+      "rating": "TI reference design for eight series Li-ion cells",
+      "condition": "Reference circuit, not a purchased complete pack protector. Rework for selected series count and complete disconnect, fault and thermal design.",
+      "url": "https://www.ti.com/tool/TIDA-010931",
+      "origin": "SLIDES",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "legacy",
+      "name": "ST / Renesas power-stage shortlist",
+      "phase": "Flight research",
+      "rating": "IS-2100AEH; STRHMF16N20; STPS40A150CHR; STRH40P10; RHRPMICL1A",
+      "condition": "Names retained from slides for research only. Exact variants, voltage/current/SEE derating and suitability have NOT been revalidated in this revision. Do not transfer old ratings or claims of unique availability.",
+      "url": "",
+      "origin": "SLIDES",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "cells",
+      "name": "LG MJ1 / Molicel M35A",
+      "phase": "Cell trade",
+      "rating": "18650 candidate families; configuration open",
+      "condition": "Obtain exact controlled datasheet and lot evidence; compare usable Wh, charge limits and cold impedance. 445 Wh / 7S5P is not retained. Commercial cell does not mean flight-qualified pack.",
+      "url": "",
+      "origin": "HANDBOOK",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "solar",
+      "name": "AZUR 3G30A CIC",
+      "phase": "Flight research",
+      "rating": "Triple-junction cell assembly candidate",
+      "condition": "Optional future array research only; not required for the current COTS prototype. Recompute quantity, stringing and cold/hot envelope if adopted. Do not retain 54 cells / 52 W by default.",
+      "url": "https://www.azurspace.com/media/uploads/file_links/file/bdb_00010891-01-00_tj3g30-advanced_4x8.pdf",
+      "origin": "SLIDES",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "harness",
+      "name": "Micro-D / Gecko-MT families",
+      "phase": "Interface trade",
+      "rating": "Family candidates; exact contacts and pins open",
+      "condition": "Choose for voltage, current, temperature, vibration, derating and outgassing. Family name or shared connector shape does not establish flight or electrical compatibility.",
+      "url": "",
+      "origin": "SLIDES",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "syncrail",
+      "name": "LM76005",
+      "phase": "Prototype",
+      "rating": "3.5–60 V input; 5 A-class synchronous buck",
+      "condition": "Compare measured efficiency with TPS54560B at actual bus voltage, load and temperature. New PCB/layout required; not a pin-compatible substitution. Light-load mode and switching noise must fit instruments.",
+      "url": "https://www.ti.com/product/LM76005",
+      "origin": "TI manufacturer comparison · added v0.3",
+      "status": "Candidate — not selected"
+    },
+    {
+      "id": "commercialpv",
+      "name": "Commercial silicon panel / PV simulator",
+      "phase": "Prototype",
+      "rating": "Panel voltage/current and simulator range TBD",
+      "condition": "Use an affordable commercial panel or suitable PV simulator for current prototype testing. Match charger input and intended I–V/shading cases. Terrestrial AM1.5 nameplate watts do not demonstrate the mission 60 W AM0 EOL requirement.",
+      "url": "",
+      "origin": "Baseline COTS-first prototype policy",
+      "status": "Candidate — not selected"
+    }
+  ],
+  "functions": [
+    {
+      "id": "F01",
+      "title": "Solar input",
+      "allocation": "60 W EOL array target",
+      "ports": "PV strings → charger input",
+      "proposal": "Panel connectors, string protection and bypass strategy; optional panel sensing.",
+      "open": "Cold Voc, hot Vmp, orientation, string count and definition of EOL delivery boundary.",
+      "test": "PV I–V emulation, shade cases and voltage-envelope review.",
+      "owner": "EPS + structures + mission",
+      "parts": [
+        "commercialpv",
+        "sense",
+        "harness",
+        "solar"
+      ],
+      "refs": [
+        "BASE",
+        "SLIDES",
+        "SIM"
+      ],
+      "status": "Proposed",
+      "note": "Earlier baseline: 60 W EOL array target. Supplied simulation: 52 W delivered in full sunlight after assumed losses. Confirm common measurement boundary and array sizing; do not silently equate these values."
+    },
+    {
+      "id": "F02",
+      "title": "External supply",
+      "allocation": "Lander voltage / power TBD",
+      "ports": "Lander or ground source → conditioning",
+      "proposal": "Controlled external input with isolation and current limiting.",
+      "open": "Source ICD, inhibits, contact sequence, input power and backfeed limits.",
+      "test": "Source emulator, reverse-current and disconnect testing.",
+      "owner": "EPS + systems",
+      "parts": [
+        "oring",
+        "efuse",
+        "harness"
+      ],
+      "refs": [
+        "BASE",
+        "CUBE"
+      ],
+      "status": "Proposed",
+      "note": ""
+    },
+    {
+      "id": "F03",
+      "title": "Solar MPPT / charging",
+      "allocation": "Topology and current TBD",
+      "ports": "PV → source-output domain",
+      "proposal": "Evaluate a COTS BQ25756-based module. Space-grade implementation is not required in the current prototype scope.",
+      "open": "Input limits, source stability, CC/CV settings and sensor location; simultaneous loads must not obscure battery taper.",
+      "test": "PV sweeps, source/load steps, battery disconnect and charge-error budget.",
+      "owner": "Pedro / Shaikha + EPS",
+      "parts": [
+        "bq",
+        "pwm",
+        "legacy"
+      ],
+      "refs": [
+        "HANDBOOK",
+        "SLIDES",
+        "SIM",
+        "TEAM"
+      ],
+      "status": "Proposed",
+      "note": "Recharge requirement and time are TBD. Simulation assumes 95% charge efficiency and charging only at modeled box temperature ≥0°C. Cell-specific limits and hardware behavior remain to be defined."
+    },
+    {
+      "id": "F04",
+      "title": "External conditioning",
+      "allocation": "Input envelope TBD",
+      "ports": "External input → source-output domain",
+      "proposal": "Condition external power; buck-boost candidate if input crosses required output.",
+      "open": "Current allocation, source sharing/priority and return grounding.",
+      "test": "Current-limit, brownout and dual-source sequencing tests.",
+      "owner": "EPS + systems",
+      "parts": [
+        "bq",
+        "oring"
+      ],
+      "refs": [
+        "HANDBOOK",
+        "CUBE"
+      ],
+      "status": "Proposed",
+      "note": ""
+    },
+    {
+      "id": "F05",
+      "title": "Battery assembly",
+      "allocation": "450 Wh nominal · team target",
+      "ports": "Cell groups ↔ protected pack port",
+      "proposal": "Li-ion assembly in a controlled thermal zone. Current team target: 450 Wh nominal. Shared warm enclosure versus separate battery box remains a trade.",
+      "open": "Confirm cell type, series/parallel count, voltage window, usable energy and mass. Simulation uses 7S5P MJ1 / 445 Wh nominal / 285 Wh usable; retain as a candidate configuration, not an approved pack.",
+      "test": "Capacity and impedance vs temperature, load and selected voltage endpoints.",
+      "owner": "EPS + thermal",
+      "parts": [
+        "cells"
+      ],
+      "refs": [
+        "BASE",
+        "TEAM",
+        "SIM"
+      ],
+      "status": "Updated team target",
+      "note": "450 Wh is nominal stored energy. The supplied simulation applies two 0.8 factors to 445 Wh to obtain approximately 285 Wh usable. Applying the same illustrative factors to 450 Wh gives 288 Wh, not 450 Wh usable."
+    },
+    {
+      "id": "F06",
+      "title": "Battery monitor / BMS",
+      "allocation": "Group count and trips TBD",
+      "ports": "Group taps, shunt, thermistors → protective control",
+      "proposal": "Evaluate BQ76952 with autonomous protection; space-grade parts are not required in the current prototype scope.",
+      "open": "Accuracy, fault thresholds/delays, balancing, reset behavior and sensor failure policy.",
+      "test": "Cell simulator; OV/UV, thermistor faults, overcurrent and recovery.",
+      "owner": "EPS",
+      "parts": [
+        "bms",
+        "tida"
+      ],
+      "refs": [
+        "BASE",
+        "HANDBOOK",
+        "SLIDES"
+      ],
+      "status": "Proposed",
+      "note": ""
+    },
+    {
+      "id": "F07",
+      "title": "Pack disconnect / fuse",
+      "allocation": "Current / interrupt rating TBD",
+      "ports": "Battery ↔ protected distribution",
+      "proposal": "Back-to-back switches where required; coordinated fuse and precharge.",
+      "open": "Minimum fault-path impedance, inrush, clearing curves and MOSFET SOA. One-way ORing is not this function.",
+      "test": "Controlled low-energy fault injection and switching-state analysis.",
+      "owner": "EPS",
+      "parts": [
+        "bms"
+      ],
+      "refs": [
+        "HANDBOOK"
+      ],
+      "status": "Proposed",
+      "note": ""
+    },
+    {
+      "id": "F08",
+      "title": "Source routing / bus",
+      "allocation": "Bus voltage and topology TBD",
+      "ports": "Sources + pack ↔ load bus",
+      "proposal": "Compare mixed battery bus with regulated alternatives. Separate source ORing from bidirectional battery path.",
+      "open": "Dead-battery startup, cold-charge inhibit, disconnect transients and motor energy return.",
+      "test": "State-by-state current paths and measured transition waveforms.",
+      "owner": "EPS + systems",
+      "parts": [
+        "oring",
+        "legacy"
+      ],
+      "refs": [
+        "BASE",
+        "HANDBOOK",
+        "CUBE"
+      ],
+      "status": "Proposed",
+      "note": ""
+    },
+    {
+      "id": "F09",
+      "title": "Branch switching",
+      "allocation": "Load-specific limits TBD",
+      "ports": "Distribution → isolated load branches",
+      "proposal": "Selective protection and load shedding; TPS2663 only where its limits fit.",
+      "open": "Standby consumption, stall versus fault timing, essential loads and variant selection.",
+      "test": "Branch fault isolation, inrush and simultaneous-start tests.",
+      "owner": "EPS + subsystem owners",
+      "parts": [
+        "efuse",
+        "legacy"
+      ],
+      "refs": [
+        "HANDBOOK",
+        "SLIDES"
+      ],
+      "status": "Proposed",
+      "note": ""
+    },
+    {
+      "id": "F10",
+      "title": "DC–DC conversion",
+      "allocation": "Rail voltage / current TBD",
+      "ports": "Bus → housekeeping and load rails",
+      "proposal": "Compare low-Iq LM5164 housekeeping and LM76005 synchronous higher-load rails against TPS54560B. Select by efficiency maps, noise and thermal results, not peak datasheet efficiency.",
+      "open": "Output tolerance, sequencing, ripple, efficiency and backup fault coverage.",
+      "test": "Efficiency map, startup, load steps and conductive thermal validation.",
+      "owner": "EPS + avionics",
+      "parts": [
+        "buck",
+        "syncrail",
+        "rail"
+      ],
+      "refs": [
+        "HANDBOOK"
+      ],
+      "status": "Proposed",
+      "note": ""
+    },
+    {
+      "id": "F11",
+      "title": "Mobility interface",
+      "allocation": "20 W roving allocation",
+      "ports": "Protected bus / rails → drivers → actuators",
+      "proposal": "Driver choice follows motor and drive/steering selection; TMR command logic is a baseline design item.",
+      "open": "4–6 wheels does not fix motor count. Stall/start peaks, braking energy, voter faults and current limits open.",
+      "test": "Drive cycles, slope/turning loads, transient and command-fault tests.",
+      "owner": "Mobility + EPS + avionics",
+      "parts": [],
+      "refs": [
+        "BASE",
+        "SIM"
+      ],
+      "status": "Proposed",
+      "note": "Four to six wheels remain under consideration. Simulation mobility case uses 20 kg and four motors; the earlier project cap is 25 kg. Motor operating/stall currents and actual drive duty cycle remain open."
+    },
+    {
+      "id": "F12",
+      "title": "Avionics / communications",
+      "allocation": "7+4 W roving; 6+6 W science",
+      "ports": "Protected rails → compute / radio",
+      "proposal": "Separate housekeeping from switchable high-demand computing and radio branches.",
+      "open": "Peak RF/compute loads, reset sequencing and shadow state. Main OBC is a load, not an assumed EPS card.",
+      "test": "Boot, transmit peaks, watchdog and recovery tests.",
+      "owner": "Avionics + software + communications",
+      "parts": [
+        "sense"
+      ],
+      "refs": [
+        "BASE"
+      ],
+      "status": "Proposed",
+      "note": ""
+    },
+    {
+      "id": "F13",
+      "title": "Vision / spectrometer",
+      "allocation": "Spectrometer voltage / power TBD",
+      "ports": "Protected rails → sensors / instruments",
+      "proposal": "Separate switched and protected science branch, local filtering, current monitoring and OBC data/control interface. Spectrometer type and model are undecided.",
+      "open": "Payload team: instrument type, supply voltage, standby/measurement/peak power, startup current, measurement duration, noise tolerance, and any excitation source, cooler or sample actuator.",
+      "test": "Representative loads, EMI coupling and branch faults.",
+      "owner": "Vision + payload + EPS",
+      "parts": [
+        "sense"
+      ],
+      "refs": [
+        "BASE",
+        "TEAM",
+        "SIM"
+      ],
+      "status": "Proposed",
+      "note": "Simulation placeholder only: 5 W instrument at 12 V. Science-mode total is about 14.3 W with conversion losses and model margin, excluding heaters. Do not adopt these as instrument requirements."
+    },
+    {
+      "id": "F14",
+      "title": "Supervisor / telemetry",
+      "allocation": "EPS 2.5 / 2 / 1 W by mode",
+      "ports": "Sensing + commands ↔ EPS functions",
+      "proposal": "MCU family TBD; local I²C sensing, rover data bus TBD. Hardware protection remains autonomous.",
+      "open": "Survival defaults, energy estimate uncertainty, restart authority, interfaces and standby budget.",
+      "test": "Lost communications, reset, sensor faults and autonomous solar recovery.",
+      "owner": "EPS + avionics + software",
+      "parts": [
+        "sense",
+        "buck"
+      ],
+      "refs": [
+        "BASE",
+        "HANDBOOK",
+        "IDEFIX"
+      ],
+      "status": "Proposed",
+      "note": ""
+    },
+    {
+      "id": "F15",
+      "title": "Heater switching",
+      "allocation": "Heater average / peak power TBD",
+      "ports": "Protected distribution → controlled heater",
+      "proposal": "MOSFET heater stage, independent overtemperature cutoff and safe enable state.",
+      "open": "Thermal team to define average and installed heater power, setpoints, duty cycle, heat paths and fault limits. Recharge temperature readiness is also open.",
+      "test": "Thermal model correlation and stuck-on/temperature-fault tests.",
+      "owner": "Thermal + EPS",
+      "parts": [],
+      "refs": [
+        "BASE",
+        "TEAM",
+        "SIM"
+      ],
+      "status": "Proposed",
+      "note": "Earlier baseline: 15 W thermal allocation. Supplied simulation: assumed warm-box model with approximately 2.6–5 W steady heater demand across cases, and 20 W heater limit. None establishes the current thermal requirement."
+    },
+    {
+      "id": "F16",
+      "title": "Temperature interlock",
+      "allocation": "Cell temperature limits TBD",
+      "ports": "Cell sensors → BMS + heater control",
+      "proposal": "NTCs at representative cells; charge inhibit remains distinct from discharge/heating permission.",
+      "open": "Thermal gradients, sensor errors, hysteresis, warm-up energy and recovery.",
+      "test": "Simulated sensor faults and instrumented enclosure thermal-vacuum tests.",
+      "owner": "Thermal + EPS",
+      "parts": [
+        "bms"
+      ],
+      "refs": [
+        "BASE",
+        "HANDBOOK"
+      ],
+      "status": "Proposed",
+      "note": ""
+    }
+  ],
+  "groups": [
+    {
+      "id": "source",
+      "title": "Energy sources",
+      "summary": "60 W EOL solar · external supply TBD",
+      "x": 30,
+      "y": 40,
+      "w": 360,
+      "h": 270,
+      "functions": [
+        "F01",
+        "F02"
+      ]
+    },
+    {
+      "id": "conversion",
+      "title": "Source conditioning",
+      "summary": "MPPT + controlled charging",
+      "x": 490,
+      "y": 40,
+      "w": 360,
+      "h": 270,
+      "functions": [
+        "F03",
+        "F04"
+      ]
+    },
+    {
+      "id": "supervision",
+      "title": "EPS supervision",
+      "summary": "Telemetry · recovery · safe defaults",
+      "x": 950,
+      "y": 40,
+      "w": 380,
+      "h": 270,
+      "functions": [
+        "F14"
+      ]
+    },
+    {
+      "id": "battery",
+      "title": "Battery + protection",
+      "summary": "450 Wh nominal · usable energy / bus TBD",
+      "x": 30,
+      "y": 410,
+      "w": 360,
+      "h": 320,
+      "functions": [
+        "F05",
+        "F06",
+        "F07"
+      ]
+    },
+    {
+      "id": "distribution",
+      "title": "Distribution + rails",
+      "summary": "Protected branches · bus voltage TBD",
+      "x": 490,
+      "y": 410,
+      "w": 360,
+      "h": 320,
+      "functions": [
+        "F08",
+        "F09",
+        "F10"
+      ]
+    },
+    {
+      "id": "loads",
+      "title": "Rover load interfaces",
+      "summary": "4–6 wheels · avionics · spectrometer TBD",
+      "x": 950,
+      "y": 410,
+      "w": 380,
+      "h": 480,
+      "functions": [
+        "F11",
+        "F12",
+        "F13"
+      ]
+    },
+    {
+      "id": "thermal",
+      "title": "Battery thermal control",
+      "summary": "Heating / charge-temperature requirements TBD",
+      "x": 30,
+      "y": 830,
+      "w": 820,
+      "h": 210,
+      "functions": [
+        "F15",
+        "F16"
+      ]
+    }
+  ],
+  "analysis": {
+    "eCapacity": 450,
+    "eAccessible": 64,
+    "eHours": 14,
+    "eHeater": 4.2,
+    "eOther": 0.31,
+    "eDischarge": 100,
+    "eSolar": 52,
+    "eLoad": 11.38,
+    "eCharge": 95,
+    "cLoad": 10,
+    "cSingle": 95,
+    "cStage": 95,
+    "qVoltage": 24,
+    "qCount": 6,
+    "qIq": 1.38,
+    "qHours": 14
+  },
+  "overview": {
+    "nodes": [
+      {
+        "id": "PV",
+        "title": "Solar array",
+        "detail": "60 W EOL target; 52 W sim case",
+        "function": "F01",
+        "x": 60,
+        "y": 40
+      },
+      {
+        "id": "EXT",
+        "title": "External / lander supply",
+        "detail": "Availability and interface TBD",
+        "function": "F02",
+        "x": 460,
+        "y": 40
+      },
+      {
+        "id": "CTRL",
+        "title": "EPS supervisor",
+        "detail": "Telemetry, safe states, interlocks",
+        "function": "F14",
+        "x": 860,
+        "y": 40
+      },
+      {
+        "id": "CHG",
+        "title": "MPPT + solar charger",
+        "detail": "Current / recharge time TBD",
+        "function": "F03",
+        "x": 60,
+        "y": 220
+      },
+      {
+        "id": "EXTC",
+        "title": "External conditioning",
+        "detail": "Voltage / protection TBD",
+        "function": "F04",
+        "x": 460,
+        "y": 220
+      },
+      {
+        "id": "BAT",
+        "title": "Battery + pack protection",
+        "detail": "450 Wh nominal; configuration TBD",
+        "function": "F05",
+        "x": 60,
+        "y": 410
+      },
+      {
+        "id": "BUS",
+        "title": "Source routing / main bus",
+        "detail": "Bidirectional battery path; bus TBD",
+        "function": "F08",
+        "x": 460,
+        "y": 410
+      },
+      {
+        "id": "PDU",
+        "title": "Protected distribution",
+        "detail": "Switched branches + current sensing",
+        "function": "F09",
+        "x": 460,
+        "y": 590
+      },
+      {
+        "id": "MOT",
+        "title": "Mobility drivers / motors",
+        "detail": "4–6 wheels; peak current TBD",
+        "function": "F11",
+        "x": 60,
+        "y": 780
+      },
+      {
+        "id": "RAIL",
+        "title": "DC–DC rails",
+        "detail": "Voltage / current / efficiency TBD",
+        "function": "F10",
+        "x": 460,
+        "y": 780
+      },
+      {
+        "id": "HEAT",
+        "title": "Heater + thermal interlock",
+        "detail": "Average / peak power and limits TBD",
+        "function": "F15",
+        "x": 860,
+        "y": 780
+      },
+      {
+        "id": "AV",
+        "title": "Avionics + communications",
+        "detail": "OBC, navigation, radio",
+        "function": "F12",
+        "x": 260,
+        "y": 970
+      },
+      {
+        "id": "SPEC",
+        "title": "Protected science branch",
+        "detail": "Spectrometer type / power TBD",
+        "function": "F13",
+        "x": 660,
+        "y": 970
+      }
+    ],
+    "edges": [
+      {
+        "a": "PV",
+        "b": "CHG",
+        "path": "M210 140V220"
+      },
+      {
+        "a": "EXT",
+        "b": "EXTC",
+        "path": "M610 140V220"
+      },
+      {
+        "a": "CHG",
+        "b": "BUS",
+        "path": "M210 320V365H610V410"
+      },
+      {
+        "a": "EXTC",
+        "b": "BUS",
+        "path": "M610 320V410"
+      },
+      {
+        "a": "BAT",
+        "b": "BUS",
+        "kind": "bidirectional",
+        "path": "M360 460H460"
+      },
+      {
+        "a": "BUS",
+        "b": "PDU",
+        "path": "M610 510V590"
+      },
+      {
+        "a": "PDU",
+        "b": "MOT",
+        "path": "M610 690V735H210V780"
+      },
+      {
+        "a": "PDU",
+        "b": "RAIL",
+        "path": "M610 690V780"
+      },
+      {
+        "a": "PDU",
+        "b": "HEAT",
+        "path": "M610 690V735H1010V780"
+      },
+      {
+        "a": "RAIL",
+        "b": "AV",
+        "path": "M610 880V925H410V970"
+      },
+      {
+        "a": "RAIL",
+        "b": "SPEC",
+        "path": "M610 880V925H810V970"
+      },
+      {
+        "a": "CTRL",
+        "b": "PDU",
+        "kind": "control",
+        "path": "M1010 140V640H760"
+      },
+      {
+        "a": "BAT",
+        "b": "CTRL",
+        "kind": "control",
+        "path": "M60 460H25V185H1010V140"
+      },
+      {
+        "a": "CTRL",
+        "b": "HEAT",
+        "kind": "control",
+        "path": "M1160 90H1190V830H1160"
+      }
+    ]
+  }
+}
